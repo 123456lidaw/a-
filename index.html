@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Stargazing Guide · Planets & Constellations</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0f1e;
+            font-family: 'Segoe UI', 'Poppins', 'Roboto', 'Helvetica Neue', sans-serif;
+            color: #eef5ff;
+            line-height: 1.5;
+            padding-top: 70px; /* space for fixed nav */
+        }
+
+        /* starry background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(2px 2px at 20px 30px, #fff, rgba(0,0,0,0)),
+                              radial-gradient(1px 1px at 80px 240px, #f8f3e0, rgba(0,0,0,0));
+            background-size: 200px 200px, 150px 150px;
+            background-repeat: repeat;
+            opacity: 0.2;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* fixed navigation */
+        .top-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(10, 15, 30, 0.92);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid #2a3b55;
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0.6rem 1rem;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .top-nav a {
+            color: #bbd9ff;
+            text-decoration: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 2rem;
+            transition: background 0.2s, color 0.2s;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .top-nav a:hover {
+            background: #1d3557;
+            color: #ffd966;
+        }
+
+        .top-nav a.active {
+            background: #1d3557;
+            color: #ffd966;
+            box-shadow: 0 0 10px rgba(255, 217, 102, 0.2);
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 1rem 2rem 6rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* pages: each page is a section, hidden by default */
+        .page {
+            display: none;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0.4; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* hero (only for intro page) */
+        .hero {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .hero h1 {
+            font-size: 2.8rem;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #f9f3c1, #b9d8ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            max-width: 700px;
+            margin: 0.8rem auto 0;
+            color: #cbd5f0;
+        }
+
+        .divider {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #4f7fb3, transparent);
+            margin: 1rem auto;
+        }
+
+        /* cards (used in each page) */
+        .card {
+            background: rgba(12, 20, 35, 0.7);
+            backdrop-filter: blur(2px);
+            border-radius: 2rem;
+            padding: 1.8rem;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.5);
+            border: 1px solid rgba(70, 130, 200, 0.3);
+            transition: transform 0.2s ease, box-shadow 0.2s;
+            margin-bottom: 2rem;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 25px 40px -14px black;
+            border-color: rgba(100, 170, 240, 0.5);
+        }
+
+        .card-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* video 1:1 */
+        .video-wrapper {
+            flex: 1.2;
+            min-width: 260px;
+            max-width: 480px;
+            background: #03060c;
+            border-radius: 1.5rem;
+            padding: 0.5rem;
+            box-shadow: 0 12px 24px rgba(0,0,0,0.4);
+        }
+
+        .ratio-1-1 {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background-color: #000;
+            border-radius: 1rem;
+            overflow: hidden;
+            background: #000;
+        }
+
+        .ratio-1-1 video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: #000;
+        }
+
+        .ratio-1-1:hover {
+            box-shadow: 0 0 0 2px #ffd96655;
+        }
+
+        /* text */
+        .text-section {
+            flex: 1;
+            min-width: 240px;
+            background: rgba(0, 0, 0, 0.45);
+            padding: 1.5rem;
+            border-radius: 1.5rem;
+            backdrop-filter: blur(4px);
+            border-left: 4px solid #ffd966;
+        }
+
+        .text-section h2 {
+            font-size: 1.9rem;
+            margin-bottom: 0.6rem;
+            display: inline-block;
+            background: linear-gradient(120deg, #ffe6b0, #c3e2ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .text-section h3 {
+            font-size: 1.2rem;
+            font-weight: 400;
+            color: #ffda99;
+            margin-bottom: 1rem;
+            letter-spacing: 1px;
+        }
+
+        .text-section p {
+            margin-bottom: 1rem;
+            font-size: 1rem;
+            color: #e2eaff;
+        }
+
+        .fact {
+            background: #1e2a3e80;
+            padding: 0.7rem;
+            border-radius: 1rem;
+            font-size: 0.9rem;
+            border-left: 3px solid #7aa9e2;
+            margin-top: 0.6rem;
+        }
+
+        /* Q&A grid */
+        .qa-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.2rem;
+            margin-top: 1.5rem;
+        }
+
+        .qa-item {
+            background: rgba(20, 30, 50, 0.6);
+            border-radius: 1rem;
+            padding: 0.6rem 1rem;
+            border-left: 3px solid #6a9fdb;
+            transition: background 0.2s;
+        }
+
+        .qa-item:hover {
+            background: rgba(40, 60, 90, 0.7);
+        }
+
+        .qa-item summary {
+            font-weight: 600;
+            cursor: pointer;
+            color: #d4e6ff;
+            padding: 0.3rem 0;
+            outline: none;
+        }
+
+        .qa-item summary::-webkit-details-marker {
+            color: #ffd966;
+        }
+
+        .qa-item details[open] summary {
+            color: #ffd966;
+        }
+
+        .qa-item .answer {
+            padding: 0.5rem 0 0.2rem 1rem;
+            color: #c0d6f0;
+            border-top: 1px dashed #3a5a7a;
+            margin-top: 0.3rem;
+        }
+
+        /* footer nav (optional) */
+        .footer-nav {
+            margin-top: 2rem;
+            text-align: center;
+            padding-top: 1.5rem;
+            border-top: 1px solid #2a3b55;
+            font-size: 0.85rem;
+            color: #7899c5;
+        }
+
+        /* chatbot (unchanged) */
+        .chatbot-toggle {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #1d3557;
+            color: white;
+            border: none;
+            border-radius: 60px;
+            padding: 0.9rem 1.8rem;
+            font-size: 1rem;
+            font-weight: 600;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+            cursor: pointer;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+
+        .chatbot-toggle:hover {
+            background: #2a4a7a;
+        }
+
+        .chatbot-window {
+            position: fixed;
+            bottom: 6rem;
+            right: 2rem;
+            width: 360px;
+            max-width: 90vw;
+            max-height: 70vh;
+            background: #0f1a2b;
+            border-radius: 1.5rem;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.8);
+            border: 1px solid #3a5a7a;
+            display: none;
+            flex-direction: column;
+            z-index: 1000;
+            overflow: hidden;
+        }
+
+        .chatbot-window.active {
+            display: flex;
+        }
+
+        .chat-header {
+            background: #1d3557;
+            padding: 0.8rem 1.2rem;
+            font-weight: 600;
+            border-bottom: 1px solid #3a5a7a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-header span {
+            color: #ffd966;
+        }
+
+        .chat-close {
+            background: none;
+            border: none;
+            color: #ccc;
+            font-size: 1.4rem;
+            cursor: pointer;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            max-height: 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .chat-msg {
+            padding: 0.5rem 0.9rem;
+            border-radius: 1.2rem;
+            max-width: 85%;
+            word-wrap: break-word;
+            font-size: 0.9rem;
+        }
+
+        .chat-msg.user {
+            background: #2a4a7a;
+            align-self: flex-end;
+            color: #fff;
+        }
+
+        .chat-msg.bot {
+            background: #1e2a3e;
+            align-self: flex-start;
+            color: #d4e6ff;
+            border-left: 3px solid #ffd966;
+        }
+
+        .chat-input-area {
+            display: flex;
+            border-top: 1px solid #2a3b55;
+            background: #0a0f1e;
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            padding: 0.8rem 1rem;
+            background: transparent;
+            border: none;
+            color: #eef5ff;
+            outline: none;
+            font-size: 0.95rem;
+        }
+
+        .chat-input-area input::placeholder {
+            color: #7a8fa8;
+        }
+
+        .chat-input-area button {
+            background: #1d3557;
+            border: none;
+            color: white;
+            padding: 0 1.2rem;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .chat-input-area button:hover {
+            background: #2a4a7a;
+        }
+
+        /* responsive */
+        @media (max-width: 760px) {
+            body { padding-top: 60px; }
+            .top-nav a { padding: 0.3rem 0.8rem; font-size: 0.8rem; }
+            .container { padding: 0.5rem 1rem 5rem; }
+            .card-content { flex-direction: column; }
+            .video-wrapper { max-width: 100%; width: 100%; }
+            .text-section { width: 100%; }
+            .hero h1 { font-size: 2rem; }
+            .qa-grid { grid-template-columns: 1fr; }
+            .chatbot-window { right: 0.5rem; width: 95vw; bottom: 5rem; }
+            .chatbot-toggle { right: 1rem; bottom: 1rem; padding: 0.6rem 1.2rem; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- TOP NAVIGATION -->
+    <nav class="top-nav" id="topNav">
+        <a href="#" class="active" data-page="page-intro">🏠 Home</a>
+        <a href="#" data-page="page-minor">⭐ Ursa Minor</a>
+        <a href="#" data-page="page-major">🌌 Ursa Major</a>
+        <a href="#" data-page="page-qa">❓ Q&A</a>
+    </nav>
+
+    <div class="container">
+        <!-- PAGE 1: INTRODUCTION -->
+        <section id="page-intro" class="page active">
+            <div class="hero">
+                <h1>✦ Night Sky Compass ✦</h1>
+                <p>Explore planets, constellations & the cosmos — for every stargazer</p>
+                <div class="divider" style="max-width: 300px;"></div>
+            </div>
+            <div class="card">
+                <div class="card-content">
+                    <div class="video-wrapper">
+                        <div class="ratio-1-1">
+                            <video controls preload="metadata" playsinline>
+                                <source src="Introduction.mp4" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                        </div>
+                    </div>
+                    <div class="text-section">
+                        <h2>✨ Welcome, Stargazer</h2>
+                        <h3>Your first step into amateur astronomy</h3>
+                        <p>Look up at the night sky — have you ever wondered which stars form the legendary bears? This website is dedicated to beginners who wish to navigate the cosmos. In this short introduction, you'll grasp the basics of seasonal observation, light pollution tips, and how constellations tell ancient stories.</p>
+                        <p>The two most iconic northern constellations — <strong>Ursa Major (Great Bear)</strong> and <strong>Ursa Minor (Little Bear)</strong> — are visible year-round in the northern hemisphere. They have guided travelers, inspired myths, and continue to fascinate space enthusiasts.</p>
+                        <div class="fact">🔭 <strong>Amateur tip:</strong> Use a star chart app and find the Big Dipper (part of Ursa Major). Follow its pointer stars to locate Polaris, the North Star, in Ursa Minor.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 2: URSA MINOR -->
+        <section id="page-minor" class="page">
+            <div class="card">
+                <div class="card-content">
+                    <div class="video-wrapper">
+                        <div class="ratio-1-1">
+                            <video controls preload="metadata" playsinline>
+                                <source src="Ursa Minor.mp4" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                        </div>
+                    </div>
+                    <div class="text-section">
+                        <h2>🐻‍❄️ Ursa Minor</h2>
+                        <h3>The Little Bear · Home of Polaris</h3>
+                        <p>Ursa Minor is one of the 88 modern constellations, famous for containing the <strong>North Star (Polaris)</strong>. Although smaller and fainter than its larger counterpart, its historical importance is immense. Sailors and explorers relied on Polaris for navigation because it marks true north.</p>
+                        <p>The constellation looks like a "Little Dipper" — a smaller, fainter version of the Big Dipper. Its seven main stars trace a graceful handle-and-bowl shape. Polaris sits at the end of the handle, almost fixed in the northern sky while other stars rotate around it.</p>
+                        <div class="fact">🌟 <strong>Key Stars:</strong> Polaris (Alpha Ursae Minoris) is a supergiant and a Cepheid variable star. Kochab and Pherkad are known as the "Guardians of the Pole".</div>
+                        <div class="fact">📜 <strong>Mythology:</strong> In Greek myth, Ursa Minor represents Arcas (son of Callisto). To protect them from Hera, Zeus placed both bears into the sky.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 3: URSA MAJOR -->
+        <section id="page-major" class="page">
+            <div class="card">
+                <div class="card-content">
+                    <div class="video-wrapper">
+                        <div class="ratio-1-1">
+                            <video controls preload="metadata" playsinline>
+                                <source src="Ursa Major.mp4" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                        </div>
+                    </div>
+                    <div class="text-section">
+                        <h2>🐻 Ursa Major</h2>
+                        <h3>The Great Bear · The Big Dipper</h3>
+                        <p>Ursa Major is the third-largest constellation in the sky and arguably the most recognizable pattern — the <strong>Big Dipper</strong> asterism. Its seven bright stars form a distinctive ladle shape, making it a perfect starting point for beginners. Ursa Major is visible throughout the year in most northern latitudes.</p>
+                        <p>The constellation contains many deep-sky objects, including the famous <strong>Pinwheel Galaxy (M101)</strong> and <strong>Bode's Galaxy (M81)</strong>. The stars Dubhe and Merak (the "Pointers") help you find Polaris, effectively linking Ursa Major to Ursa Minor.</p>
+                        <div class="fact">🔭 <strong>Observation note:</strong> During spring evenings, the Big Dipper hangs high overhead; in autumn it appears closer to the horizon. Use binoculars to spot double star Mizar & Alcor in the Dipper's handle — a test of keen eyesight!</div>
+                        <div class="fact">🪐 <strong>Did you know?</strong> Several galaxies lie within Ursa Major, making it a favorite target for amateur astrophotographers.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 4: Q&A -->
+        <section id="page-qa" class="page">
+            <div class="card">
+                <div style="margin-bottom:0.5rem;">
+                    <h2 style="font-size:2rem; background: linear-gradient(120deg,#ffe6b0,#c3e2ff); -webkit-background-clip:text; background-clip:text; color:transparent; display:inline-block;">❓ 25 Astronomy Q&A</h2>
+                    <p style="color:#cbd5f0; margin-top:0.2rem;">Test your knowledge — click a question to reveal the answer.</p>
+                </div>
+                <div class="qa-grid" id="qa-container"></div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <div class="footer-nav">
+            All videos displayed in exact 1:1 ratio – no stretch, no crop
+        </div>
+    </div>
+
+    <!-- CHATBOT -->
+    <button class="chatbot-toggle" id="chatToggle">💬 Ask AI</button>
+    <div class="chatbot-window" id="chatWindow">
+        <div class="chat-header">
+            <span>🤖 AstroBot</span>
+            <button class="chat-close" id="chatClose">✕</button>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="chat-msg bot">Hello! Ask me anything about planets, constellations, or basic astronomy. I have 25 topics covered.</div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="chatInput" placeholder="Type your question...">
+            <button id="chatSend">Send</button>
+        </div>
+    </div>
+
+    <script>
+        // ----- NAVIGATION: switch pages -----
+        const navLinks = document.querySelectorAll('.top-nav a');
+        const pages = {
+            'page-intro': document.getElementById('page-intro'),
+            'page-minor': document.getElementById('page-minor'),
+            'page-major': document.getElementById('page-major'),
+            'page-qa': document.getElementById('page-qa')
+        };
+
+        function switchPage(pageId) {
+            // hide all
+            Object.values(pages).forEach(p => p.classList.remove('active'));
+            // show target
+            if (pages[pageId]) pages[pageId].classList.add('active');
+            // update nav active class
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.dataset.page === pageId) link.classList.add('active');
+            });
+        }
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const pageId = this.dataset.page;
+                if (pageId) switchPage(pageId);
+            });
+        });
+
+        // ----- 25 Q&A data (hardcoded) -----
+        const qaData = [
+            { q: "What is the closest planet to the Sun?", a: "Mercury." },
+            { q: "Which planet is known as the Red Planet?", a: "Mars." },
+            { q: "What is the largest planet in our solar system?", a: "Jupiter." },
+            { q: "Which planet has the most moons?", a: "Saturn (currently has the most confirmed moons)." },
+            { q: "What is the name of the North Star?", a: "Polaris." },
+            { q: "Which constellation contains the Big Dipper?", a: "Ursa Major." },
+            { q: "What is the brightest star in the night sky?", a: "Sirius." },
+            { q: "What is a light-year?", a: "The distance light travels in one year." },
+            { q: "What is the name of our galaxy?", a: "The Milky Way." },
+            { q: "Which planet is known as the 'Morning Star'?", a: "Venus." },
+            { q: "What is the smallest planet in our solar system?", a: "Mercury." },
+            { q: "What causes the seasons?", a: "The tilt of Earth's axis." },
+            { q: "What is a meteor?", a: "A streak of light caused by a space rock burning up in the atmosphere." },
+            { q: "What is the name of the largest moon of Saturn?", a: "Titan." },
+            { q: "Which planet has a prominent ring system?", a: "Saturn." },
+            { q: "What is the asteroid belt located between?", a: "Mars and Jupiter." },
+            { q: "What is a constellation?", a: "A group of stars that form a recognizable pattern." },
+            { q: "What is the name of the first man on the Moon?", a: "Neil Armstrong." },
+            { q: "What is the Sun?", a: "A star at the center of our solar system." },
+            { q: "What is the distance from Earth to the Sun?", a: "About 93 million miles (150 million km)." },
+            { q: "What is a black hole?", a: "A region of space with extremely strong gravity." },
+            { q: "What is the name of the rover on Mars?", a: "Perseverance (or Curiosity)." },
+            { q: "Which planet has the shortest day?", a: "Jupiter (rotation period ~10 hours)." },
+            { q: "What is the Andromeda?", a: "A galaxy and a constellation." },
+            { q: "What is the term for a star explosion?", a: "Supernova." }
+        ];
+
+        // Render Q&A
+        const container = document.getElementById('qa-container');
+        qaData.forEach((item, index) => {
+            const details = document.createElement('details');
+            details.className = 'qa-item';
+            const summary = document.createElement('summary');
+            summary.textContent = `${index+1}. ${item.q}`;
+            const answerDiv = document.createElement('div');
+            answerDiv.className = 'answer';
+            answerDiv.textContent = item.a;
+            details.appendChild(summary);
+            details.appendChild(answerDiv);
+            container.appendChild(details);
+        });
+
+        // ----- CHATBOT LOGIC (unchanged) -----
+        const toggleBtn = document.getElementById('chatToggle');
+        const chatWindow = document.getElementById('chatWindow');
+        const closeBtn = document.getElementById('chatClose');
+        const chatInput = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('chatSend');
+        const messages = document.getElementById('chatMessages');
+
+        function toggleChat() {
+            chatWindow.classList.toggle('active');
+        }
+
+        toggleBtn.addEventListener('click', toggleChat);
+        closeBtn.addEventListener('click', toggleChat);
+
+        // Build keyword-answer map
+        const keywordMap = [];
+        qaData.forEach(item => {
+            const words = item.q.toLowerCase().replace(/[^a-z0-9 ]/g, '').split(' ');
+            const stopWords = ['what', 'is', 'the', 'which', 'do', 'does', 'are', 'called', 'known', 'as', 'of', 'to', 'for', 'a', 'an'];
+            const keywords = words.filter(w => w.length > 2 && !stopWords.includes(w));
+            keywordMap.push({
+                keywords: keywords,
+                answer: item.a,
+                question: item.q.toLowerCase()
+            });
+        });
+
+        function getBotResponse(userInput) {
+            const input = userInput.toLowerCase().trim();
+            if (!input) return "Please ask a question!";
+
+            for (let entry of keywordMap) {
+                if (entry.question.includes(input) || input.includes(entry.question)) {
+                    return entry.answer;
+                }
+                for (let kw of entry.keywords) {
+                    if (input.includes(kw)) {
+                        return entry.answer;
+                    }
+                }
+            }
+            return "Sorry, this question needs you to explore it yourself!";
+        }
+
+        function addMessage(text, sender) {
+            const div = document.createElement('div');
+            div.className = `chat-msg ${sender}`;
+            div.textContent = text;
+            messages.appendChild(div);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function handleSend() {
+            const text = chatInput.value.trim();
+            if (!text) return;
+            addMessage(text, 'user');
+            chatInput.value = '';
+            setTimeout(() => {
+                const reply = getBotResponse(text);
+                addMessage(reply, 'bot');
+            }, 300);
+        }
+
+        sendBtn.addEventListener('click', handleSend);
+        chatInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') handleSend();
+        });
+    </script>
+</body>
+</html>
